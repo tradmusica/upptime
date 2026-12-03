@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/www-cname.yml"
 
 jobs:
   check:
@@ -25,6 +28,8 @@ jobs:
           #   apex          CNAME www -> apex domain
           #   cname:<host>  CNAME www -> provider host (e.g. Squarespace forwarding, Kinsta)
           #   same-a        www resolves (A records) to exactly the apex addresses
+          #   resolves      www resolves, but behind a Cloudflare proxy: apex and www get
+          #                 different proxy addresses by design, so A records cannot be compared
           #   none          no website on this domain (mail only), so no www record
           checks=(
             "tradmusica.us cname:ext-sq.squarespace.com."
@@ -45,7 +50,7 @@ jobs:
             "spielleute.de apex"
             "bagpipe.de apex"
             "trike.flights apex"
-            "folk.events same-a"
+            "folk.events resolves"
             "verlag-der-spielleute.de same-a"
             "spielleute.com same-a"
             "tradmusica.at same-a"
@@ -81,6 +86,15 @@ jobs:
                   echo "OK: ${host} A -> ${www_a} (same as apex)"
                 else
                   echo "ERROR: ${host} A is '${www_a:-<missing>}' but apex is '${apex_a:-<missing>}'" >&2
+                  failures=$((failures + 1))
+                fi
+                ;;
+              resolves)
+                www_a="$(a_records "${host}")"
+                if [[ -n "${www_a}" ]]; then
+                  echo "OK: ${host} resolves to ${www_a} (proxied)"
+                else
+                  echo "ERROR: ${host} does not resolve" >&2
                   failures=$((failures + 1))
                 fi
                 ;;
