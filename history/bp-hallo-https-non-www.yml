@@ -1,7 +1,7 @@
 url: https://bagpipe.de/hallo-dudelsack
-status: up
-code: 200
-responseTime: 2939
-lastUpdated: 2026-12-10T23:03:32.878Z
+status: down
+code: 523
+responseTime: 2860
+lastUpdated: 2026-12-11T01:53:27.662Z
 startTime: 2026-01-26T16:32:10.662Z
 generator: Upptime <https://github.com/upptime/upptime>
